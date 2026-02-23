@@ -30,9 +30,10 @@ struct common_ngram_mod {
     size_t size_bytes() const;
 
 private:
-    size_t n; // ngram size to hash
+    uint16_t n;
 
     size_t used;
+    size_t mask;
 
     std::vector<entry_t> entries;
 };

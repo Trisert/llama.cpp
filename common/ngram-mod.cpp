@@ -4,9 +4,21 @@
 // common_ngram_mod
 //
 
-common_ngram_mod::common_ngram_mod(uint16_t n, size_t size) : n(n), used(0) {
-    entries.resize(size);
+static inline size_t next_pow2(size_t x) {
+    x--;
+    x |= x >> 1;
+    x |= x >> 2;
+    x |= x >> 4;
+    x |= x >> 8;
+    x |= x >> 16;
+    x |= x >> 32;
+    return x + 1;
+}
 
+common_ngram_mod::common_ngram_mod(uint16_t n, size_t size) : n(n), used(0), mask(0) {
+    size = next_pow2(size);
+    entries.resize(size);
+    mask = size - 1;
     reset();
 }
 
@@ -17,9 +29,7 @@ size_t common_ngram_mod::idx(const entry_t * tokens) const {
         res = res*6364136223846793005ULL + tokens[i];
     }
 
-    res = res % entries.size();
-
-    return res;
+    return res & mask;
 }
 
 void common_ngram_mod::add(const entry_t * tokens) {

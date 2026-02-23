@@ -95,11 +95,27 @@ Example Video:
 
 - See #19164
 
-### Differences between ngram-simple, ngram-map and ngram-mod
+### n-gram Freq (`ngram-freq`)
+
+Frequency-based n-gram hasher for speculative decoding:
+
+- Similar to ngram-mod, but tracks token frequency
+- On collision, uses probabilistic replacement to eventually converge to most frequent token
+- Higher count tokens indicate more reliable predictions
+- Slightly larger memory footprint (~32 MB vs ~16 MB for ngram-mod)
+
+**Sample usage:**
+
+```
+llama-server ... --spec-type ngram-freq --spec-ngram-size-n 24 --draft-min 48 --draft-max 64
+```
+
+### Differences between ngram-simple, ngram-map, ngram-mod and ngram-freq
 
 - ngram-simple looks for a previous matching n-gram and inserts the following m-gram.
 - ngram-map-k looks for a previous matching n-gram and inserts the following m-gram but uses an internal hash-map of n-grams in the current context window.
 - ngram-mod uses a hash pool which is shared across all server slots. The hash pool is a map from n-gram hash to the next token (not the next m-gram as in ngram-map).
+- ngram-freq extends ngram-mod with frequency tracking, using probabilistic replacement on collisions to converge toward the most frequent next token.
 
 ## Command-Line Options
 
@@ -134,6 +150,7 @@ Specifies a type of speculative decoding without draft model.
 | `ngram-map-k` | Use n-gram pattern matching with n-gram-keys |
 | `ngram-map-k4v` | Use n-gram pattern matching with n-gram-keys and up to four m-gram values (experimental) |
 | `ngram-mod` | Use basic ngram hasher for speculative decoding with shared pool |
+| `ngram-freq` | Use frequency-based ngram hasher for speculative decoding with shared pool |
 
 **Example:** Server-instance used to refactor source code.
 ```bash

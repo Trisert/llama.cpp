@@ -76,6 +76,8 @@ add_library(${TARGET} STATIC
     ngram-map.h
     ngram-mod.cpp
     ngram-mod.h
+    ngram-freq.cpp
+    ngram-freq.h
     peg-parser.cpp
     peg-parser.h
     preset.cpp
